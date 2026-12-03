@@ -16,27 +16,25 @@
 
 | Integrante | Parte desenvolvida | O que fez |
 | --- | --- | --- |
-| Caio Gomes | dados (entidade e repositório) | Resumo em uma frase |
-| Caio Gomes | interface | Resumo em uma frase |
-| Matheus Fernandes | padrões de projeto | Resumo em uma frase |
-| Matheus Fernandes | testes | Resumo em uma frase |
+| Caio Gomes | dados (entidade e repositório) | Criou a entidade `Cliente`, o `ClienteRepository` e o MySQL no Docker, com a configuração de acesso ao banco. |
+| Caio Gomes | interface | Criou o `ClienteController` e a página `clientes.html`, com CSS e JavaScript próprios (busca, contador e confirmação ao excluir). |
+| Matheus Fernandes | padrões de projeto | Aplicou o padrão Strategy às regras de validação do nome e criou o `ClienteService`, separando o código em camadas. |
+| Matheus Fernandes | testes | Escreveu os testes das regras, do serviço (com Mockito) e do repositório (com o MySQL), usando JUnit 5. |
 
 ## Temas do bimestre
 
-Especifique, para cada um dos quatro temas, como ele foi aplicado e onde está no código.
-
 | Tema | Como foi aplicado | Onde está no código |
 | --- | --- | --- |
-| Classes de manipulação de dados de BD | Ex.: entidade `Cliente` e `ClienteRepository` com Spring Data JPA | `src/main/java/.../Cliente.java`, `ClienteRepository.java` |
-| Interface web | Explique como a página, o controller e o serviço (ou repositório) se ligam | `src/main/java/.../ClienteController.java` e `src/main/resources/templates/clientes.html` |
-| Padrões de projeto e boas práticas | Qual padrão foi aplicado, por quê, e o que melhorou no código | Classe(s) e pacote(s) onde o padrão aparece |
-| Teste unitário | O que foi testado e com que ferramenta (JUnit) | `src/test/java/...` |
+| Classes de manipulação de dados de BD | A entidade `Cliente`, marcada com `@Entity`, vira a tabela `cliente`, que o Hibernate cria sozinho (`ddl-auto=update`). O `ClienteRepository` estende `JpaRepository` e já vem com `save`, `findAll`, `findById` e `deleteById`, sem escrever SQL. O MySQL roda no Docker. | `Cliente.java`, `ClienteRepository.java`, `docker-compose.yml`, `application.properties` |
+| Interface web | A página Thymeleaf envia os formulários ao `ClienteController`. O controller repassa ao `ClienteService` e volta para a lista (`redirect:/clientes`). Se uma regra recusar o nome, a mensagem aparece em vermelho na página. | `ClienteController.java`, `templates/clientes.html`, `static/css/clientes.css`, `static/js/clientes.js` |
+| Padrões de projeto e boas práticas | **Strategy:** cada regra do nome (obrigatório, mínimo de 3 letras, sem números) é uma classe que implementa `RegraDeNome`. O `ClienteService` recebe a lista de regras do Spring e aplica todas sem saber quais são. Uma regra nova é só uma classe nova, sem mudar o serviço. **Boa prática:** separação em camadas. O controller cuida da tela, o serviço das regras e o repositório do banco. Assim a regra vale para qualquer caminho, não só para o `required` do HTML, e pode ser testada sem servidor. | `RegraDeNome.java`, `NomeObrigatorio.java`, `NomeMinimo.java`, `NomeSemNumeros.java`, `ClienteService.java` |
+| Teste unitário | **JUnit 5:** as regras são testadas sozinhas, sem Spring e sem banco. **Mockito:** o serviço é testado com um repositório simulado. Os testes conferem se ele tira os espaços do nome, se não salva um nome inválido e se altera um cliente que já existe. **Repositório:** é testado com o MySQL de verdade, e o `@Transactional` desfaz o que foi gravado. Ao todo são 12 testes, e todos passam. | `src/test/java/com/example/aula/`: `RegrasDeNomeTest.java`, `ClienteServiceTest.java`, `ClienteRepositoryTest.java` |
 
 ## Tecnologias
 
 | Recurso | Versão |
 | --- | --- |
-| Java | 17 (versão alvo no `pom.xml`); roda em JDK 17 ou superior, testado com JDK 21 |
+| Java | 17 (versão alvo no `pom.xml`); roda em JDK 17 ou superior, testado com JDK 17 |
 | Spring Boot | 4.1.2 |
 | Spring Framework (Spring MVC) | 7.0.10 |
 | Spring Data JPA | 4.1.2 |
@@ -82,16 +80,10 @@ aula/
 
 ## Como foi realizado
 
-Conte, em poucos parágrafos, como o trabalho foi feito:
-
-1. **Planejamento:** como a equipe dividiu as partes e combinou o que cada um faria.
-A equipe dividiu o trabalho pelos quatro temas. O Caio ficou com dados e interface, e o Matheus com padrões e testes. Cada parte foi feita em uma branch própria e entrou no main por Pull Request, na ordem do guia.
-3. **Desenvolvimento:** as principais decisões técnicas e o porquê (por exemplo, "escolhemos a interface web para rodar em qualquer computador").
-Eescolhemos a interface web com Thymeleaf para o sistema rodar em qualquer navegador, inclusive pelo Codespaces.A validação do nome saiu do HTML e foi para o serviço, para valer em qualquer caminho de gravação.
-5. **Dificuldades:** o que deu errado ou foi mais difícil e como foi resolvido.
-Organizar o trabalho em branches e Pull Requests. Um erro de escape no regex de NomeSemNumeros (\d precisa ser \\d em Java) foi pego na compilação. Rodar o banco e os testes exigiu o MySQL no ar pelo Docker.
-7. **Aprendizados:** o que a equipe aprendeu sobre os conceitos vistos nas aulas.
-Mapear uma classe para uma tabela com JPA, ligar uma página ao controller e ao serviço, separar o código em camadas, aplicar o padrão Strategy e testar com JUnit e Mockito sem depender do banco.
+1. **Planejamento:** a equipe dividiu o trabalho pelos quatro temas. O Caio ficou com dados e interface, e o Matheus com padrões e testes. Cada parte foi feita em uma branch própria e entrou no `main` por Pull Request, na ordem do guia.
+2. **Desenvolvimento:** escolhemos a interface web com Thymeleaf para o sistema rodar em qualquer navegador, inclusive pelo Codespaces. A validação do nome saiu do HTML e foi para o serviço, para valer em qualquer caminho de gravação. O padrão Strategy permite criar uma regra nova sem mudar o serviço.
+3. **Dificuldades:** organizar o trabalho em branches e Pull Requests. Um erro de escape no regex de `NomeSemNumeros` (`\d` precisa ser escrito `\\d` em Java) foi pego na compilação. Rodar o banco e os testes exigiu o MySQL no ar pelo Docker.
+4. **Aprendizados:** mapear uma classe para uma tabela com JPA, ligar uma página ao controller e ao serviço, separar o código em camadas, aplicar o padrão Strategy e testar com JUnit e Mockito sem depender do banco.
 
 ## Como executar
 
@@ -101,7 +93,10 @@ Ambiente: GitHub Codespaces (Java e Docker já disponíveis). Abra o repositóri
 # 1. Subir o banco de dados
 docker compose up -d
 
-# 2. Executar a aplicação
+# 2. Rodar os testes (o MySQL precisa estar no ar)
+./mvnw test
+
+# 3. Executar a aplicação
 ./mvnw spring-boot:run
 ```
 
@@ -109,13 +104,16 @@ Com a aplicação no ar, abra a aba **PORTS**, porta 8080, e acesse `/clientes` 
 
 ## Demonstração
 
-docs/
-  tela-erro.png
+Validação do nome pelo padrão Strategy: ao salvar "Aa2", a página mostra o erro e mantém a lista de clientes, com busca e contador.
 
+![Aplicação funcionando](docs/tela-erro.png)
 
 ## Próximos passos
 
-- Ideias de melhoria que ficaram de fora (por exemplo, validações, novos campos, autenticação).
+- Novos campos no cliente (telefone, e-mail, CPF), cada um com as suas regras.
+- Paginação e ordenação da lista.
+- Login, para só usuários autorizados alterarem os dados.
+- Teste da interface web (controller) com MockMvc.
 
 ## Autores
 
