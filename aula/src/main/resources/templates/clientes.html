@@ -11,6 +11,7 @@
 <main class="pagina">
     <header class="cabecalho">
         <h1>Clientes</h1>
+        <p th:if="${erro}" th:text="${erro}" style="color: red;"></p>
         <p class="subtitulo">Cadastre, altere e exclua os clientes.</p>
     </header>
 
