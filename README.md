@@ -52,31 +52,46 @@ Especifique, para cada um dos quatro temas, como ele foi aplicado e onde está n
 ## Estrutura do projeto
 
 ```text
-projeto/
+aula/
 ├── docker-compose.yml
 ├── pom.xml
+├── mvnw / mvnw.cmd
 └── src/
     ├── main/
     │   ├── java/com/example/aula/
-    │   │   ├── Cliente.java
-    │   │   ├── ClienteRepository.java
-    │   │   └── ...
+    │   │   ├── AulaApplication.java
+    │   │   ├── Cliente.java              (entidade)
+    │   │   ├── ClienteRepository.java    (acesso ao banco)
+    │   │   ├── ClienteService.java       (regras de negócio)
+    │   │   ├── ClienteController.java    (interface web)
+    │   │   ├── RegraDeNome.java          (Strategy)
+    │   │   ├── NomeObrigatorio.java
+    │   │   ├── NomeMinimo.java
+    │   │   └── NomeSemNumeros.java
     │   └── resources/
     │       ├── application.properties
-    │       └── templates/        (somente se a interface for web)
+    │       ├── static/css/clientes.css
+    │       ├── static/js/clientes.js
+    │       └── templates/clientes.html
     └── test/java/com/example/aula/
+        ├── AulaApplicationTests.java
+        ├── RegrasDeNomeTest.java
+        ├── ClienteServiceTest.java
+        └── ClienteRepositoryTest.java
 ```
-
-Ajuste a árvore para a estrutura real do seu projeto.
 
 ## Como foi realizado
 
 Conte, em poucos parágrafos, como o trabalho foi feito:
 
 1. **Planejamento:** como a equipe dividiu as partes e combinou o que cada um faria.
-2. **Desenvolvimento:** as principais decisões técnicas e o porquê (por exemplo, "escolhemos a interface web para rodar em qualquer computador").
-3. **Dificuldades:** o que deu errado ou foi mais difícil e como foi resolvido.
-4. **Aprendizados:** o que a equipe aprendeu sobre os conceitos vistos nas aulas.
+A equipe dividiu o trabalho pelos quatro temas. O Caio ficou com dados e interface, e o Matheus com padrões e testes. Cada parte foi feita em uma branch própria e entrou no main por Pull Request, na ordem do guia.
+3. **Desenvolvimento:** as principais decisões técnicas e o porquê (por exemplo, "escolhemos a interface web para rodar em qualquer computador").
+Eescolhemos a interface web com Thymeleaf para o sistema rodar em qualquer navegador, inclusive pelo Codespaces.A validação do nome saiu do HTML e foi para o serviço, para valer em qualquer caminho de gravação.
+5. **Dificuldades:** o que deu errado ou foi mais difícil e como foi resolvido.
+Organizar o trabalho em branches e Pull Requests. Um erro de escape no regex de NomeSemNumeros (\d precisa ser \\d em Java) foi pego na compilação. Rodar o banco e os testes exigiu o MySQL no ar pelo Docker.
+7. **Aprendizados:** o que a equipe aprendeu sobre os conceitos vistos nas aulas.
+Mapear uma classe para uma tabela com JPA, ligar uma página ao controller e ao serviço, separar o código em camadas, aplicar o padrão Strategy e testar com JUnit e Mockito sem depender do banco.
 
 ## Como executar
 
@@ -94,11 +109,9 @@ Com a aplicação no ar, abra a aba **PORTS**, porta 8080, e acesse `/clientes` 
 
 ## Demonstração
 
-Inclua uma ou duas capturas de tela da aplicação funcionando:
+docs/
+  tela-erro.png
 
-```markdown
-![Tela principal](docs/tela-principal.png)
-```
 
 ## Próximos passos
 
